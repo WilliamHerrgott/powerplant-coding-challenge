@@ -3,19 +3,6 @@ import re
 
 pathToPayloads = "payloads/"
 
-# def chooseFuel(pptype, efficiency, pmax=0, pmin=0):
-#     if pptype == 'gasfired':
-#         price = fuels['gas'] / efficiency
-#         return 'price per MWh = ' + str(price)
-#     elif pptype == 'turbojet':
-#         price = fuels['kerosine'] / efficiency
-#         return 'price per MWh = ' + str(price)
-#     elif pptype == 'windturbine':
-#         price = fuels['wind'] * pmax / 100
-#         return 'energy = ' + str(price)
-#     else:
-#         raise Exception("Only powerplants accepted are gasfired, turbojets and windturbines.")
-
 # Sort the powerplants by merite order (wind, gas and kerosine)
 def meriteOrder(powerplants):
     order = {'windturbine': 0,
@@ -25,28 +12,37 @@ def meriteOrder(powerplants):
     sortedPlants = sorted(powerplants, key=lambda x: order[x["type"]])
     return sortedPlants
 
-def windturbines(energyGenerated, energyRequired, windPercentage, pmax):
-        energy = windPercentage * pmax / 100
-        if (energyGenerated + energy) > energyRequired:
-            energyGenerated += (energyRequired - energyGenerated)
-        else:
-            energyGenerated += energy
-        
-        return energyGenerated
-
 def generatePower(energyRequired, plants, fuels):
-    energyGenerated = 0
+    totalGenerated = 0
+    print(energyRequired)
 
     for plant in plants:
-        if energyGenerated < energyRequired:
+        if totalGenerated < energyRequired:
             if plant['type'] == 'windturbine':
-                energyGenerated = windturbines(energyGenerated, energyRequired, fuels['wind'], plant['pmax'])
+                # Double division sign is used to truncate result, so we avoid doubles
+                energy = fuels['wind'] * plant['pmax'] // 100
+                totalGenerated = totalGenerated + energy
+
             elif plant['type'] == 'gasfired':
-                pass
+                # priceForOneMWh = fuels['gas'] / plant['efficiency']
+                if ((plant['pmin'] + totalGenerated) < energyRequired):
+                    if (totalGenerated + plant['pmax']) > energyRequired:
+                        totalGenerated += energyRequired - totalGenerated
+                    else:
+                        totalGenerated = totalGenerated + plant['pmax']
+
             elif plant['type'] == 'turbojet':
-                pass
+                # priceForOneMWh = fuels['kerosine'] / plant['efficiency']
+                if (totalGenerated + plant['pmax']) > energyRequired:
+                    totalGenerated += energyRequired - totalGenerated
+                else:
+                    totalGenerated = totalGenerated + plant['pmax']
+
             else:
                 raise Exception("Only powerplants accepted are gasfired, turbojets and windturbines.")
+            
+            print(totalGenerated)
+
         else:
             return
 
