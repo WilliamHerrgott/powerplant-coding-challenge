@@ -90,6 +90,5 @@ def openFile():
             fuels[new_key] = fuels.pop(fuel)
 
     sortedPlants = meriteOrder(powerplants, fuels)
-    generatePower(energyRequired, sortedPlants, fuels)
+    return generatePower(energyRequired, sortedPlants, fuels)
 
-openFile()
