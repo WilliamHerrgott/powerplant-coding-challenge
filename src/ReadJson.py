@@ -5,48 +5,53 @@ pathToPayloads = "payloads/"
 
 # Sort the powerplants by merite order (wind, gas and kerosine)
 def meriteOrder(powerplants):
-    order = {'windturbine': 0,
-             'gasfired': 1,
-             'turbojet': 2}
+    order = { 'windturbine': 0, 'gasfired': 1, 'turbojet': 2 }
 
     sortedPlants = sorted(powerplants, key=lambda x: order[x["type"]])
     return sortedPlants
 
+# Checks if the total already generated + the pmax doesnt exceed the energy required (load)
+# If it doesnt, returns the pmax of the powerplant
+# Otherwise, returns the energy required - total already generated, to have the remaining energy needed
 def addToTotalGenerated(totalGenerated, energyRequired, pmax):
     if (totalGenerated + pmax) > energyRequired:
-        totalGenerated += energyRequired - totalGenerated
+        return energyRequired - totalGenerated
     else:
-        totalGenerated = totalGenerated + pmax
-    return totalGenerated
+        return pmax
 
 def generatePower(energyRequired, plants, fuels):
+    plantResultList = list()
     totalGenerated = 0
-    print(energyRequired)
 
     for plant in plants:
+        plantResultDict = { 'name': plant['name'], 'p': 0 }
+
         if totalGenerated < energyRequired:
             if plant['type'] == 'windturbine':
                 # Double division sign is used to truncate result, so we avoid doubles
                 energy = fuels['wind'] * plant['pmax'] // 100
                 totalGenerated = totalGenerated + energy
+                plantResultDict.update(p = energy)
 
             elif plant['type'] == 'gasfired':
                 # priceForOneMWh = fuels['gas'] / plant['efficiency']
                 if ((plant['pmin'] + totalGenerated) < energyRequired):
-                    totalGenerated = addToTotalGenerated(totalGenerated, energyRequired, plant['pmax'])
+                    energy = addToTotalGenerated(totalGenerated, energyRequired, plant['pmax'])
+                    totalGenerated += energy
+                    plantResultDict.update(p = energy)
 
             elif plant['type'] == 'turbojet':
                 # priceForOneMWh = fuels['kerosine'] / plant['efficiency']
-                totalGenerated = addToTotalGenerated(totalGenerated, energyRequired, plant['pmax'])
+                energy = addToTotalGenerated(totalGenerated, energyRequired, plant['pmax'])
+                totalGenerated += energy
+                plantResultDict.update(p = energy)
 
             else:
                 print ("Error: Only powerplants accepted are gasfired, turbojets and windturbines.")
                 return 
-            
-            print(totalGenerated)
 
-        else:
-            return
+        plantResultList.append(plantResultDict)
+    return json.dumps(plantResultList)
 
 def openFile():
     with open(pathToPayloads + 'payload1.json') as jsonFile:
@@ -59,6 +64,7 @@ def openFile():
         fuels = data['fuels']
         powerplants = data['powerplants']
 
+        # Check if the sum of all the maximum amounts of power the powerplants can generate is superior to the load
         if energyRequired > sum(plant['pmax'] for plant in powerplants):
             print ("Error: The wanted load is unachievable.")
             return
@@ -71,5 +77,4 @@ def openFile():
     sortedPlants = meriteOrder(powerplants)
     generatePower(energyRequired, sortedPlants, fuels)
 
-if __name__ == "__main__":
-    openFile()
+openFile()
