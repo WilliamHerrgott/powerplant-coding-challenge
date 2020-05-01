@@ -12,6 +12,13 @@ def meriteOrder(powerplants):
     sortedPlants = sorted(powerplants, key=lambda x: order[x["type"]])
     return sortedPlants
 
+def addToTotalGenerated(totalGenerated, energyRequired, pmax):
+    if (totalGenerated + pmax) > energyRequired:
+        totalGenerated += energyRequired - totalGenerated
+    else:
+        totalGenerated = totalGenerated + pmax
+    return totalGenerated
+
 def generatePower(energyRequired, plants, fuels):
     totalGenerated = 0
     print(energyRequired)
@@ -26,20 +33,15 @@ def generatePower(energyRequired, plants, fuels):
             elif plant['type'] == 'gasfired':
                 # priceForOneMWh = fuels['gas'] / plant['efficiency']
                 if ((plant['pmin'] + totalGenerated) < energyRequired):
-                    if (totalGenerated + plant['pmax']) > energyRequired:
-                        totalGenerated += energyRequired - totalGenerated
-                    else:
-                        totalGenerated = totalGenerated + plant['pmax']
+                    totalGenerated = addToTotalGenerated(totalGenerated, energyRequired, plant['pmax'])
 
             elif plant['type'] == 'turbojet':
                 # priceForOneMWh = fuels['kerosine'] / plant['efficiency']
-                if (totalGenerated + plant['pmax']) > energyRequired:
-                    totalGenerated += energyRequired - totalGenerated
-                else:
-                    totalGenerated = totalGenerated + plant['pmax']
+                totalGenerated = addToTotalGenerated(totalGenerated, energyRequired, plant['pmax'])
 
             else:
-                raise Exception("Only powerplants accepted are gasfired, turbojets and windturbines.")
+                print ("Error: Only powerplants accepted are gasfired, turbojets and windturbines.")
+                return 
             
             print(totalGenerated)
 
@@ -56,6 +58,11 @@ def openFile():
         energyRequired = data['load']
         fuels = data['fuels']
         powerplants = data['powerplants']
+
+        if energyRequired > sum(plant['pmax'] for plant in powerplants):
+            print ("Error: The wanted load is unachievable.")
+            return
+
         # Removes the units written in the parenthesis
         for fuel in fuels.fromkeys(fuels):
             new_key = re.sub(r" ?\([^)]+\)", "", fuel)
