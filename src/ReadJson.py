@@ -88,7 +88,5 @@ def openFile(payloadPath):
             fuels[new_key] = fuels.pop(fuel)
 
     sortedPlants = meriteOrder(powerplants, fuels)
-    plantList = generatePower(energyRequired, sortedPlants, fuels)
-    print(json.dumps(plantList, indent=4))
-    return json.dumps(plantList)
+    return json.dumps(generatePower(energyRequired, sortedPlants, fuels))
 

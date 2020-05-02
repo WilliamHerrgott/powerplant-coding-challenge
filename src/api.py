@@ -1,6 +1,6 @@
 from flask_restful import Resource
 from flask import Flask, request, abort
-from ReadJson import openFile
+from payload import Payload
 
 app = Flask(__name__)
 app.config["DEBUG"] = True
@@ -9,8 +9,9 @@ app.config["DEBUG"] = True
 def post():
     reqData = request.get_json()
     if 'payload_path' in reqData:
-        path = reqData['payload_path']
-        toJson = openFile(path)
+        p = Payload(reqData['payload_path'])
+
+        toJson = p.generatePower()
         return toJson, 201
     else:
         abort(400)
