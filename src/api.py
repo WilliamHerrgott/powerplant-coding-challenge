@@ -9,8 +9,8 @@ def post():
     reqData = request.get_json()
     if 'payload_path' in reqData:
         p = Payload(reqData['payload_path'])
-
         toJson = p.generatePower()
+
         return toJson, 201
     else:
         abort(400)
