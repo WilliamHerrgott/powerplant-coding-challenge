@@ -12,20 +12,25 @@ class Payload():
             data = json.load(jsonFile)
 
             self.energyRequired = data.get('load')
-            self.totalGenerated = 0
             self.fuels = data.get('fuels')
-
-            # Check if the sum of all the maximum amounts of power the powerplants can generate is superior to the load
-            if self.energyRequired > sum(plant.get('pmax') for plant in data['powerplants']):
-                print ("Error: The wanted load is unachievable.")
-                return
+            
+            self.totalGenerated = 0
 
             # Removes the units between parenthesis
             for fuel in self.fuels.fromkeys(self.fuels):
                 new_key = re.sub(r" ?\([^)]+\)", "", fuel)
                 self.fuels[new_key] = self.fuels.pop(fuel)
 
-            self.powerplants = self.meriteOrder(data['powerplants'])
+            # Check if the sum of all the maximum amounts of power the powerplants can generate is superior to the load
+            # Takes in account the percentage of wind and therefore the maximum energy windturbine can generate
+            maxEnergyPossible = sum(plant.get('pmax') for plant in data.get('powerplants') if ((plant.get('type') == 'gasfired' or (plant.get('type') == 'turbojet'))))
+            maxEnergyPossible += (sum(plant.get('pmax') for plant in data.get('powerplants') if plant.get('type') == 'windturbine')  * self.fuels.get('wind')) // 100
+            
+            if self.energyRequired > maxEnergyPossible:
+                print ("Error: The wanted load is unachievable.")
+                return
+
+            self.powerplants = self.meriteOrder(data.get('powerplants'))
             self.plantResultList = list()
         
 

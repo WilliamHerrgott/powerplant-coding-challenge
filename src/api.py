@@ -1,4 +1,3 @@
-from flask_restful import Resource
 from flask import Flask, request, abort
 from payload import Payload
 
