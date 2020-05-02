@@ -1,8 +1,6 @@
 import json
 import re
 
-pathToPayloads = "payloads/"
-
 # Sort the powerplants by merite order
 def meriteOrder(powerplants, fuels):
 
@@ -66,10 +64,10 @@ def generatePower(energyRequired, plants, fuels):
                 return 
 
         plantResultList.append(plantResultDict)
-    return json.dumps(plantResultList)
+    return plantResultList
 
-def openFile():
-    with open(pathToPayloads + 'payload1.json') as jsonFile:
+def openFile(payloadPath):
+    with open(payloadPath) as jsonFile:
         # Gets all the datas from the JSON into 3 variables:
         # One containing the load (amount of energy in MWh that need to be generated during one hour)
         # One containing all the prices for the different fuels
@@ -90,5 +88,7 @@ def openFile():
             fuels[new_key] = fuels.pop(fuel)
 
     sortedPlants = meriteOrder(powerplants, fuels)
-    return generatePower(energyRequired, sortedPlants, fuels)
+    plantList = generatePower(energyRequired, sortedPlants, fuels)
+    print(json.dumps(plantList, indent=4))
+    return json.dumps(plantList)
 
