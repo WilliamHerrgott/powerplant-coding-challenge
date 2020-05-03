@@ -1,4 +1,5 @@
 import json
+import os
 import re
 
 class Payload():
@@ -51,7 +52,10 @@ class Payload():
         else:
             order = { 'gasfired': 0, 'turbojet': 1, 'windturbine': 2 } if pricePerMWhGas < pricePerMWhKersosine else { 'turbojet': 0, 'gasfired': 1, 'windturbine': 2 }
 
-        return sorted(powerplants, key=lambda x: order[x["type"]])
+        try:
+            return sorted(powerplants, key=lambda x: order[x["type"]])
+        except: 
+            raise ValueError("Only turbojet, gasfired and windturbines powerplants are accepted")
 
     # Checks if the total already generated + the pmax doesnt exceed the energy required (load)
     # If it doesnt, returns the pmax of the powerplant
@@ -92,12 +96,13 @@ class Payload():
                     self.__totalGenerated += energy
                     plantResultDict.update(p = energy)
 
-                else:
-                    print ("Error: Only powerplants accepted are gasfired, turbojets and windturbines.")
-                    return 
+                
 
             self.__plantResultList.append(plantResultDict)
             i += 1
+
+        if not os.path.exists('result'):
+            os.makedirs('result')
 
         with open('result/data.json', 'w', encoding='utf-8') as f:
             json.dump(self.__plantResultList, f, ensure_ascii=False, indent=4)

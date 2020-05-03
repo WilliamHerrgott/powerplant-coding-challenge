@@ -1,18 +1,39 @@
 from flask import Flask, request, abort
 from payload import Payload
+import logging
+from logging.handlers import RotatingFileHandler
+import werkzeug.exceptions
 
 app = Flask(__name__)
-app.config["DEBUG"] = False
+app.config["DEBUG"] = True
 
 @app.route('/api/payload', methods=['POST'])
 def post():
     reqData = request.get_json()
     if 'payload_path' in reqData:
-        p = Payload(reqData['payload_path'])
-        p.generatePower()
+        try:
 
-        return "Created", 201
+            p = Payload(reqData['payload_path'])
+            p.generatePower()
+
+            app.logger.info('File created')
+            return "Created", 201
+
+        except FileNotFoundError as error:
+            app.logger.error('The specified payload path is wrong.')
+            return "The specified payload path is wrong.", 400
+            
+        except ValueError as error:
+            app.logger.error(str(error))
+            return str(error), 400
+    
     else:
-        abort(400)
+        app.logger.error('No payload path found in the body.')
+        return "No payload path found in the body.", 400
 
-app.run()
+
+if __name__ == "__main__":
+    handler = RotatingFileHandler('logger.log', maxBytes=10000, backupCount=1)
+    handler.setLevel(logging.INFO)
+    app.logger.addHandler(handler)
+    app.run()
