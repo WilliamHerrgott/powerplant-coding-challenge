@@ -33,7 +33,7 @@ class Payload():
             self.__powerplants = self.__meriteOrder(data.get('powerplants'))
             self.__plantResultList = list()
         
-
+    # Sort the powerplants by merite order
     def __meriteOrder(self, powerplants):
         # Calculate the average efficiency of both fuels
         averageEfficiencyOfGas = sum(p.get('efficiency') for p in powerplants if p.get('type') == 'gasfired') / sum(x.get('type') == 'gasfired' for x in powerplants)
@@ -99,4 +99,5 @@ class Payload():
             self.__plantResultList.append(plantResultDict)
             i += 1
 
-        return json.dumps(self.__plantResultList)
+        with open('result/data.json', 'w', encoding='utf-8') as f:
+            json.dump(self.__plantResultList, f, ensure_ascii=False, indent=4)
