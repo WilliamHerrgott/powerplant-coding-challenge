@@ -40,7 +40,8 @@ class Payload():
         averageEfficiencyOfKerosine = sum(p.get('efficiency') for p in powerplants if p.get('type') == 'turbojet') / sum(x.get('type') == 'turbojet' for x in powerplants)
         
         # Calculates the price per MWh with the average effiency to get the cheapest fuel
-        pricePerMWhGas = self.__fuels.get('gas') / averageEfficiencyOfGas
+        # Adds the price for CO2 in the gas calcul
+        pricePerMWhGas = (self.__fuels.get('gas') / averageEfficiencyOfGas) + (self.__fuels.get('co2') * 0.3)
         pricePerMWhKersosine = self.__fuels.get('kerosine') / averageEfficiencyOfKerosine
 
         # If there is wind, the windturbines comes first and second will be the fuel that costs the less
@@ -55,28 +56,36 @@ class Payload():
     # Checks if the total already generated + the pmax doesnt exceed the energy required (load)
     # If it doesnt, returns the pmax of the powerplant
     # Otherwise, returns the energy required - total already generated, to have the remaining energy needed
-    def __addToTotalGenerated(self, pmax):
+    # Param i is none by default, it is only used in the case of gas powerplants
+    def __addToTotalGenerated(self, pmax, i=None):
         if (self.__totalGenerated + pmax) > self.__energyRequired:
             return self.__energyRequired - self.__totalGenerated
         else:
+            if i is not None and (i + 1) < len(self.__powerplants):
+                # Checks if the pmax should be added or if we should reduce the amount added to adapt to the next powerplant
+                if pmax + self.__totalGenerated + self.__powerplants[i + 1].get('pmin') > self.__energyRequired:
+                    return pmax - self.__powerplants[i + 1].get('pmin')
             return pmax
 
     def generatePower(self):
+        # Param i is the number of iteration in the loop (it is used to know the next element)
+        i = 0
         for plant in self.__powerplants:
-            plantResultDict = { 'name': plant.get('name'), 'p': 0 }
+            plantResultDict = { 'name': plant.get('name'), 'p': 0, 'co2': 0 }
 
             if self.__totalGenerated < self.__energyRequired:
                 if plant.get('type') == 'windturbine':
                     # Double division sign is used to truncate result, so we avoid doubles
-                    energy = self.__fuels.get('wind') * plant.get('pmax') // 100
+                    energy = (self.__fuels.get('wind') * plant.get('pmax')) // 100
                     self.__totalGenerated += energy
                     plantResultDict.update(p = energy)
 
                 elif plant.get('type') == 'gasfired':
                     if ((plant.get('pmin') + self.__totalGenerated) < self.__energyRequired):
-                        energy = self.__addToTotalGenerated(plant.get('pmax'))
+                        energy = self.__addToTotalGenerated(plant.get('pmax'), i)
                         self.__totalGenerated += energy
                         plantResultDict.update(p = energy)
+                        plantResultDict.update(co2 = round(energy * 0.3))
 
                 elif plant.get('type') == 'turbojet':
                     energy = self.__addToTotalGenerated(plant.get('pmax'))
@@ -88,5 +97,6 @@ class Payload():
                     return 
 
             self.__plantResultList.append(plantResultDict)
+            i += 1
 
         return json.dumps(self.__plantResultList)
