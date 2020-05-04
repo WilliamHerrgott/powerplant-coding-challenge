@@ -32,7 +32,7 @@ If the script doesn't work, you can use those following commands:
 ```
 
 ## To lauch the project:
-Use the command: `./src/api.py`. 
+Use the command: `python ./src/api.py`. Be sure to have the virtual environment enabled, otherwise you won't be able to run this command.
 This command will launch the api and grant you the access to the route: `{POST} http://localhost:5000/api/payload`.
 Using Insomnia or Postman, include a body to the request like the following to specify where the payload file is:
 ```
@@ -42,3 +42,6 @@ Using Insomnia or Postman, include a body to the request like the following to s
 ```
 
 If no mistake is caught during this process, the result file will be generated and can be found in the directory named: `result`
+
+## Unit test
+You can run the unit tests with the following command: `python ./src/test.py`

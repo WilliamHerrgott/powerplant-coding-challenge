@@ -10,10 +10,12 @@ app.config["DEBUG"] = True
 @app.route('/api/payload', methods=['POST'])
 def post():
 
+    # Gets the json from the request
     reqData = request.get_json()
+
+    # Checks if there is a json in the body and if that json contains a path
     if reqData and 'payload_path' in reqData:
         try:
-
             p = Payload(reqData['payload_path'])
             p.generatePower()
 
@@ -39,4 +41,5 @@ if __name__ == "__main__":
     handler.setLevel(logging.INFO)
     app.logger.addHandler(handler)
     
+    # Runs flask app
     app.run()
