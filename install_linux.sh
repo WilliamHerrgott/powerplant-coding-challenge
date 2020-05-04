@@ -23,7 +23,7 @@ if [[ "$pyv" == *"Python 3."* ]]; then
     echo -e "\e[32mVirtual environment created."
     
     echo "Activating virtual environment..."
-    . venv/bin/activate
+    source venv/bin/activate
     echo -e "\e[32mActivated."
 
     echo "Installing the requirements..."

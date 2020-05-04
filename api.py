@@ -9,8 +9,9 @@ app.config["DEBUG"] = True
 
 @app.route('/api/payload', methods=['POST'])
 def post():
+
     reqData = request.get_json()
-    if 'payload_path' in reqData:
+    if reqData and 'payload_path' in reqData:
         try:
 
             p = Payload(reqData['payload_path'])
@@ -33,7 +34,9 @@ def post():
 
 
 if __name__ == "__main__":
+    # Creates a logger file to see the different logs from the API
     handler = RotatingFileHandler('logger.log', maxBytes=10000, backupCount=1)
     handler.setLevel(logging.INFO)
     app.logger.addHandler(handler)
+    
     app.run()
