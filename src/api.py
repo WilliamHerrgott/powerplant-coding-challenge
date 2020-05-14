@@ -7,7 +7,7 @@ import werkzeug.exceptions
 app = Flask(__name__)
 app.config["DEBUG"] = True
 
-@app.route('/api/payload', methods=['POST'])
+@app.route('/productionplan', methods=['POST'])
 def post():
 
     # Gets the json from the request
