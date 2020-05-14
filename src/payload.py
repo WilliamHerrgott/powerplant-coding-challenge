@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import re
 
@@ -30,7 +31,8 @@ class Payload():
             # Check if the sum of all the maximum amounts of power the powerplants can generate is superior to the load
             # Takes in account the percentage of wind and therefore the maximum energy windturbine can generate
             maxEnergyPossible = sum(plant.get('pmax') for plant in jsonFile.get('powerplants') if ((plant.get('type') == 'gasfired' or (plant.get('type') == 'turbojet'))))
-            maxEnergyPossible += (sum(plant.get('pmax') for plant in jsonFile.get('powerplants') if plant.get('type') == 'windturbine')  * self.__fuels.get('wind')) // 100
+            windMaximum = (sum(plant.get('pmax') for plant in jsonFile.get('powerplants') if plant.get('type') == 'windturbine')  * self.__fuels.get('wind')) / 100
+            maxEnergyPossible += math.floor(windMaximum * 10) / 10
             
             if self.__energyRequired > maxEnergyPossible:
                 raise ValueError("The wanted load is unachievable.")
@@ -67,7 +69,10 @@ class Payload():
     # Param i is none by default, it is only used in the case of gas powerplants
     def __addToTotalGenerated(self, pmax, i=None):
         if (self.__totalGenerated + pmax) > self.__energyRequired:
-            return self.__energyRequired - self.__totalGenerated
+            if (isinstance(self.__totalGenerated, float)):
+                return round(self.__energyRequired - self.__totalGenerated, 1)
+            else:
+                return self.__energyRequired - self.__totalGenerated
         else:
             if i is not None and (i + 1) < len(self.__powerplants):
                 # Checks if the pmax should be added or if we should reduce the amount added to adapt to the next powerplant
@@ -85,10 +90,17 @@ class Payload():
 
             if self.__totalGenerated < self.__energyRequired:
                 if plant.get('type') == 'windturbine':
-                    # Double division sign is used to truncate result, so we avoid doubles
-                    energy = (self.__fuels.get('wind') * plant.get('pmax')) // 100
-                    self.__totalGenerated += energy
-                    plantResultDict.update(p = energy)
+                    energy = (self.__fuels.get('wind') * plant.get('pmax')) / 100
+                    # Multiplies number then divides by 10 to truncate to one decimal
+                    energy = math.floor(energy * 10) / 10
+
+                    # Display the number as int if it ends with .0
+                    if int(energy) == energy and isinstance(energy, float):
+                        self.__totalGenerated += int(energy)
+                        plantResultDict.update(p = int(energy))
+                    else:
+                        self.__totalGenerated += energy
+                        plantResultDict.update(p = energy)
 
                 elif plant.get('type') == 'gasfired':
                     if ((plant.get('pmin') + self.__totalGenerated) < self.__energyRequired):
