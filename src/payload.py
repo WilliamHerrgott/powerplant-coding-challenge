@@ -10,26 +10,33 @@ class Payload():
         # One containing all the prices for the different fuels
         # One containing the different info about the available powerplants
 
-        self.__energyRequired = jsonFile.get('load')
-        self.__fuels = jsonFile.get('fuels')
-        
-        self.__totalGenerated = 0
+        if 'load' not in jsonFile:
+            raise ValueError("The load is not specified.")
+        elif 'fuels' not in jsonFile:
+            raise ValueError("No fuels are specified.")
+        elif 'powerplants' not in jsonFile:
+            raise ValueError("No powerplants are specified.")
+        else:
+            self.__energyRequired = jsonFile.get('load')
+            self.__fuels = jsonFile.get('fuels')
+            
+            self.__totalGenerated = 0
 
-        # Removes the units between parenthesis
-        for fuel in self.__fuels.fromkeys(self.__fuels):
-            new_key = re.sub(r" ?\([^)]+\)", "", fuel)
-            self.__fuels[new_key] = self.__fuels.pop(fuel)
+            # Removes the units between parenthesis
+            for fuel in self.__fuels.fromkeys(self.__fuels):
+                new_key = re.sub(r" ?\([^)]+\)", "", fuel)
+                self.__fuels[new_key] = self.__fuels.pop(fuel)
 
-        # Check if the sum of all the maximum amounts of power the powerplants can generate is superior to the load
-        # Takes in account the percentage of wind and therefore the maximum energy windturbine can generate
-        maxEnergyPossible = sum(plant.get('pmax') for plant in jsonFile.get('powerplants') if ((plant.get('type') == 'gasfired' or (plant.get('type') == 'turbojet'))))
-        maxEnergyPossible += (sum(plant.get('pmax') for plant in jsonFile.get('powerplants') if plant.get('type') == 'windturbine')  * self.__fuels.get('wind')) // 100
-        
-        if self.__energyRequired > maxEnergyPossible:
-            raise ValueError("The wanted load is unachievable.")
+            # Check if the sum of all the maximum amounts of power the powerplants can generate is superior to the load
+            # Takes in account the percentage of wind and therefore the maximum energy windturbine can generate
+            maxEnergyPossible = sum(plant.get('pmax') for plant in jsonFile.get('powerplants') if ((plant.get('type') == 'gasfired' or (plant.get('type') == 'turbojet'))))
+            maxEnergyPossible += (sum(plant.get('pmax') for plant in jsonFile.get('powerplants') if plant.get('type') == 'windturbine')  * self.__fuels.get('wind')) // 100
+            
+            if self.__energyRequired > maxEnergyPossible:
+                raise ValueError("The wanted load is unachievable.")
 
-        self.__powerplants = self.__meriteOrder(jsonFile.get('powerplants'))
-        self.__plantResultList = list()
+            self.__powerplants = self.__meriteOrder(jsonFile.get('powerplants'))
+            self.__plantResultList = list()
         
     # Sort the powerplants by merite order
     def __meriteOrder(self, powerplants):

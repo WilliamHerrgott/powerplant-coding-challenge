@@ -19,20 +19,16 @@ def post():
             p = Payload(reqData)
             toJson = p.generatePower()
 
-            app.logger.info('File created')
+            app.logger.info('Request processed')
             return toJson, 201
 
-        except FileNotFoundError as error:
-            app.logger.error('The specified payload path is wrong.')
-            return "The specified payload path is wrong.", 400
-            
         except ValueError as error:
             app.logger.error(str(error))
             return str(error), 400
     
     else:
-        app.logger.error('No payload path found in the body.')
-        return "No payload path found in the body.", 400
+        app.logger.error('No body.')
+        return "No body.", 400
 
 
 if __name__ == "__main__":

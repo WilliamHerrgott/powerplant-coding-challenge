@@ -24,43 +24,50 @@ class MyTest(unittest.TestCase):
 
     # Test if the payload exists
     def testPayloadExists(self):
-        data = {'payload_path': 'payloads/payload1.json'}
+        payload = open('payloads/payload1.json', 'r')
+        response = self.app.post('/productionplan',
+                                 data=payload,
+                                 content_type='application/json',
+                                 follow_redirects=True)
 
-        response = self.app.post('/api/payload',
-                                data=json.dumps(data),
-                                content_type='application/json',
-                                follow_redirects=True)
-
+        payload.close()
         self.assertEqual(response.status_code, 201)
     
-    # Test if the payload doesn't exist
-    def testPayloadDoesntExist(self):
-        data = {'payload_path': 'notPayload/payload1.json'}
-
-        response = self.app.post('/api/payload',
-                                data=json.dumps(data),
-                                content_type='application/json',
-                                follow_redirects=True)
-
-        self.assertEqual(response.status_code, 400)
-
     # Test if the load from the payload is unachievable
     def testPayloadLoadTooHigh(self):
-        data = {'payload_path': 'payloads/payloadLoadTooHigh.json'}
-
-        response = self.app.post('/api/payload',
-                                data=json.dumps(data),
+        payload = open('payloads/payloadLoadTooHigh.json', 'r')
+        response = self.app.post('/productionplan',
+                                data=payload,
                                 content_type='application/json',
                                 follow_redirects=True)
 
+        payload.close()
         self.assertEqual(response.status_code, 400)
 
-    # Test if the payload isn't present in the body
-    def testNoPayload(self):
-        response = self.app.post('/api/payload',
+    # Test if the payload doesn't exist
+    def testLoadNotExisting(self):
+        payload = open('payloads/testLoadNotExisting.json', 'r')
+        response = self.app.post('/productionplan',
+                                data=payload,
+                                content_type='application/json',
                                 follow_redirects=True)
 
+        payload.close()
         self.assertEqual(response.status_code, 400)
+    
+    # Test if the payload isn't present in the body
+    def testFuelsNotExisting(self):
+        payload = open('payloads/testFuelsNotExisting.json', 'r')
+        response = self.app.post('/productionplan',
+                                data=payload,
+                                content_type='application/json',
+                                follow_redirects=True)
+
+        payload.close()
+        self.assertEqual(response.status_code, 400)
+
+    
+
 
 if __name__ == '__main__':
     unittest.main()
