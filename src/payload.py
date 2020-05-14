@@ -4,34 +4,32 @@ import re
 
 class Payload():
 
-    def __init__(self, payloadPath):
-        with open(payloadPath) as jsonFile:
-            # Gets all the datas from the JSON into 3 variables:
-            # One containing the load (amount of energy in MWh that need to be generated during one hour)
-            # One containing all the prices for the different fuels
-            # One containing the different info about the available powerplants
-            data = json.load(jsonFile)
+    def __init__(self, jsonFile):
+        # Gets all the data from the JSON into 3 variables:
+        # One containing the load (amount of energy in MWh that need to be generated during one hour)
+        # One containing all the prices for the different fuels
+        # One containing the different info about the available powerplants
 
-            self.__energyRequired = data.get('load')
-            self.__fuels = data.get('fuels')
-            
-            self.__totalGenerated = 0
+        self.__energyRequired = jsonFile.get('load')
+        self.__fuels = jsonFile.get('fuels')
+        
+        self.__totalGenerated = 0
 
-            # Removes the units between parenthesis
-            for fuel in self.__fuels.fromkeys(self.__fuels):
-                new_key = re.sub(r" ?\([^)]+\)", "", fuel)
-                self.__fuels[new_key] = self.__fuels.pop(fuel)
+        # Removes the units between parenthesis
+        for fuel in self.__fuels.fromkeys(self.__fuels):
+            new_key = re.sub(r" ?\([^)]+\)", "", fuel)
+            self.__fuels[new_key] = self.__fuels.pop(fuel)
 
-            # Check if the sum of all the maximum amounts of power the powerplants can generate is superior to the load
-            # Takes in account the percentage of wind and therefore the maximum energy windturbine can generate
-            maxEnergyPossible = sum(plant.get('pmax') for plant in data.get('powerplants') if ((plant.get('type') == 'gasfired' or (plant.get('type') == 'turbojet'))))
-            maxEnergyPossible += (sum(plant.get('pmax') for plant in data.get('powerplants') if plant.get('type') == 'windturbine')  * self.__fuels.get('wind')) // 100
-            
-            if self.__energyRequired > maxEnergyPossible:
-                raise ValueError("The wanted load is unachievable.")
+        # Check if the sum of all the maximum amounts of power the powerplants can generate is superior to the load
+        # Takes in account the percentage of wind and therefore the maximum energy windturbine can generate
+        maxEnergyPossible = sum(plant.get('pmax') for plant in jsonFile.get('powerplants') if ((plant.get('type') == 'gasfired' or (plant.get('type') == 'turbojet'))))
+        maxEnergyPossible += (sum(plant.get('pmax') for plant in jsonFile.get('powerplants') if plant.get('type') == 'windturbine')  * self.__fuels.get('wind')) // 100
+        
+        if self.__energyRequired > maxEnergyPossible:
+            raise ValueError("The wanted load is unachievable.")
 
-            self.__powerplants = self.__meriteOrder(data.get('powerplants'))
-            self.__plantResultList = list()
+        self.__powerplants = self.__meriteOrder(jsonFile.get('powerplants'))
+        self.__plantResultList = list()
         
     # Sort the powerplants by merite order
     def __meriteOrder(self, powerplants):
@@ -102,10 +100,4 @@ class Payload():
             self.__plantResultList.append(plantResultDict)
             i += 1
 
-        # Checks if a directory named 'result' exists, if not, creates it
-        if not os.path.exists('result'):
-            os.makedirs('result')
-
-        # Opens a file named data.json and writes the jsonified list in it
-        with open('result/data.json', 'w', encoding='utf-8') as f:
-            json.dump(self.__plantResultList, f, ensure_ascii=False, indent=4)
+        return json.dumps(self.__plantResultList)

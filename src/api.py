@@ -14,13 +14,13 @@ def post():
     reqData = request.get_json()
 
     # Checks if there is a json in the body and if that json contains a path
-    if reqData and 'payload_path' in reqData:
+    if reqData:
         try:
-            p = Payload(reqData['payload_path'])
-            p.generatePower()
+            p = Payload(reqData)
+            toJson = p.generatePower()
 
             app.logger.info('File created')
-            return "Created", 201
+            return toJson, 201
 
         except FileNotFoundError as error:
             app.logger.error('The specified payload path is wrong.')
@@ -41,5 +41,5 @@ if __name__ == "__main__":
     handler.setLevel(logging.INFO)
     app.logger.addHandler(handler)
     
-    # Runs flask app
-    app.run()
+    # Runs flask app to port 8888
+    app.run(host="localhost", port=8888)
