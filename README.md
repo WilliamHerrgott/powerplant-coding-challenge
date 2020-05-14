@@ -46,5 +46,7 @@ It contains three information:
 
 The different powerplants are displayed according to the merit order defined.
 
+If something went wrong during the execution of the request, an error is displayed and added to a logger file named `logger.log`.
+
 ## Unit test
-You can run the unit tests with the following command: `python ./src/test.py`
+You can run the unit tests with the following command: `python ./src/test.py`.
