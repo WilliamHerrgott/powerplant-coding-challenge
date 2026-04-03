@@ -8,17 +8,20 @@ from src.main import app
 class TestProductionPlanAPI:
     def setup_method(self):
         self.client = TestClient(app)
-    
+
     def load_json_file(self, filepath):
         with open(filepath, "r") as f:
             return json.load(f)
 
     @pytest.mark.asyncio
-    @pytest.mark.parametrize("payload_file, expected_result_file", [
-        ("payload1.json", "expected1.json"),
-        ("payload2.json", "expected2.json"),
-        ("payload3.json", "expected3.json"),
-    ])
+    @pytest.mark.parametrize(
+        "payload_file, expected_result_file",
+        [
+            ("payload1.json", "expected1.json"),
+            ("payload2.json", "expected2.json"),
+            ("payload3.json", "expected3.json"),
+        ],
+    )
     async def test_production_plan_success(self, payload_file, expected_result_file):
         payload = self.load_json_file(f"tests/payloads/{payload_file}")
         expected = self.load_json_file(f"tests/payloads/{expected_result_file}")
@@ -28,7 +31,9 @@ class TestProductionPlanAPI:
         assert response.json() == expected
 
         total_production = sum(plant["p"] for plant in response.json())
-        assert abs(total_production - payload["load"]) < 0.01  # Allow small floating point differences
+        assert (
+            abs(total_production - payload["load"]) < 0.01
+        )  # Allow small floating point differences
 
     @pytest.mark.asyncio
     async def test_production_plan_load_too_high(self):
