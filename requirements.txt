@@ -1,5 +1,6 @@
 fastapi
 pydantic
 uvicorn
+pre-commit
 pytest
 pytest-asyncio
