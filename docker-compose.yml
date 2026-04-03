@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  powerplant-api:
+    build: .
+    ports:
+      - "8888:8888"
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
