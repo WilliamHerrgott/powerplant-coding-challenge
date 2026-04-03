@@ -1,0 +1,53 @@
+{
+    "fuels": {
+        "co2(euro/ton)": 20,
+        "gas(euro/MWh)": 13.4,
+        "kerosine(euro/MWh)": 50.8,
+        "wind(%)": 0
+    },
+    "load": 480,
+    "powerplants": [
+        {
+            "efficiency": 0.53,
+            "name": "gasfiredbig1",
+            "pmax": 460,
+            "pmin": 100,
+            "type": "gasfired"
+        },
+        {
+            "efficiency": 0.53,
+            "name": "gasfiredbig2",
+            "pmax": 460,
+            "pmin": 100,
+            "type": "gasfired"
+        },
+        {
+            "efficiency": 0.37,
+            "name": "gasfiredsomewhatsmaller",
+            "pmax": 210,
+            "pmin": 40,
+            "type": "gasfired"
+        },
+        {
+            "efficiency": 0.3,
+            "name": "tj1",
+            "pmax": 16,
+            "pmin": 0,
+            "type": "turbojet"
+        },
+        {
+            "efficiency": 1,
+            "name": "windpark1",
+            "pmax": 150,
+            "pmin": 0,
+            "type": "windturbine"
+        },
+        {
+            "efficiency": 1,
+            "name": "windpark2",
+            "pmax": 36,
+            "pmin": 0,
+            "type": "windturbine"
+        }
+    ]
+}

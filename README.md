@@ -32,7 +32,7 @@ If the script doesn't work, you can use those following commands:
 ```
 
 ## To lauch the project:
-Use the command: `python ./src/api.py`. Be sure to have the virtual environment enabled, otherwise you won't be able to run this command.
+Use the command: `python -m fastapi run .\src/main.py --port 8888`. Be sure to have the virtual environment enabled, otherwise you won't be able to run this command.
 This command will launch the api and grant you the access to the route: 
 - `{POST} http://localhost:8888/productionplan`.
 
@@ -49,4 +49,4 @@ The different powerplants are displayed according to the merit order defined.
 If something went wrong during the execution of the request, an error is displayed and added to a logger file named `logger.log`.
 
 ## Unit test
-You can run the unit tests with the following command: `python ./src/test.py`.
+You can run the unit tests with the following command: `python -m pytest`.

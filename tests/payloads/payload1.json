@@ -1,54 +1,53 @@
 {
-  "load": 560,
-  "fuels":
-  {
+  "fuels": {
+    "co2(euro/ton)": 20,
     "gas(euro/MWh)": 13.4,
     "kerosine(euro/MWh)": 50.8,
-    "co2(euro/ton)": 20,
     "wind(%)": 60
   },
+  "load": 480,
   "powerplants": [
     {
+      "efficiency": 0.53,
       "name": "gasfiredbig1",
-      "type": "gasfired",
-      "efficiency": 0.53,
+      "pmax": 460,
       "pmin": 100,
-      "pmax": 460
+      "type": "gasfired"
     },
     {
+      "efficiency": 0.53,
       "name": "gasfiredbig2",
-      "type": "gasfired",
-      "efficiency": 0.53,
+      "pmax": 460,
       "pmin": 100,
-      "pmax": 460
+      "type": "gasfired"
     },
     {
-      "name": "gasfiredsomewhatsmaller",
-      "type": "gasfired",
       "efficiency": 0.37,
+      "name": "gasfiredsomewhatsmaller",
+      "pmax": 210,
       "pmin": 40,
-      "pmax": 210
+      "type": "gasfired"
     },
     {
-      "name": "tj1",
-      "type": "turbojet",
       "efficiency": 0.3,
+      "name": "tj1",
+      "pmax": 16,
       "pmin": 0,
-      "pmax": 16
+      "type": "turbojet"
     },
     {
+      "efficiency": 1,
       "name": "windpark1",
-      "type": "windturbine",
-      "efficiency": 1,
+      "pmax": 150,
       "pmin": 0,
-      "pmax": 150
+      "type": "windturbine"
     },
     {
-      "name": "windpark2",
-      "type": "windturbine",
       "efficiency": 1,
+      "name": "windpark2",
+      "pmax": 36,
       "pmin": 0,
-      "pmax": 36
+      "type": "windturbine"
     }
   ]
 }
